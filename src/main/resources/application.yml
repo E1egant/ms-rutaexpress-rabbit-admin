@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: ms-rutaexpress-rabbit-admin
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:rutaexpress}
+    password: ${RABBITMQ_PASS:rutaexpress}
+
+rutaexpress:
+  rabbit:
+    dead-letter-exchange: cmd.dead.dlx
+    dlq-suffix: .dlq
+
+server:
+  port: 8087
+
+---
+spring:
+  config:
+    activate:
+      on-profile: secure
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://login.microsoftonline.com/${AZURE_TENANT_ID}/v2.0
+          audiences: ${AZURE_API_AUDIENCE}
