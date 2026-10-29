@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import java.util.List;
+import jakarta.validation.constraints.Size;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,6 +37,11 @@ public class RabbitAdminController {
     @ResponseStatus(HttpStatus.CREATED)
     public QueueInfoResponse createQueue(@Valid @RequestBody QueueRequest request) {
         return service.createQueue(request);
+    }
+
+    @GetMapping("/queues")
+    public List<QueueInfoResponse> listQueues() {
+        return service.listQueues();
     }
 
     @GetMapping("/queues/{name}")
@@ -67,7 +75,10 @@ public class RabbitAdminController {
 
     @DeleteMapping("/bindings")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteBinding(@Valid @RequestBody BindingRequest request) {
-        service.deleteBinding(request);
+    public void deleteBinding(
+            @RequestParam @Pattern(regexp = Names.REGEX, message = Names.MESSAGE) String exchange,
+            @RequestParam @Pattern(regexp = Names.REGEX, message = Names.MESSAGE) String queue,
+            @RequestParam(required = false, defaultValue = "") @Size(max = 255, message = "routingKey admite hasta 255 caracteres") String routingKey) {
+        service.deleteBinding(new BindingRequest(exchange, queue, routingKey));
     }
 }

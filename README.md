@@ -9,12 +9,13 @@ Spring Boot 3.3.5, Java 17+, Maven (`./mvnw`). Puerto local: **8087**. Responsab
 | Método | Ruta | Descripción |
 |---|---|---|
 | POST | `/queues` | crea cola `{name, durable?, deadLetter?}`; con `deadLetter=true` crea `<name>.dlq` enlazada a `cmd.dead.dlx` |
+| GET | `/queues` | lista las colas con mensajes y consumidores (usa la API de management, `RABBITMQ_MGMT_PORT`) |
 | GET | `/queues/{name}` | mensajes y consumidores de la cola |
 | DELETE | `/queues/{name}` | elimina la cola |
 | POST | `/exchanges` | crea exchange `{name, type: direct\|topic\|fanout, durable?}` |
 | DELETE | `/exchanges/{name}` | elimina el exchange |
 | POST | `/bindings` | crea binding `{exchange, queue, routingKey}` |
-| DELETE | `/bindings` | elimina el binding (mismo cuerpo) |
+| DELETE | `/bindings?exchange=&queue=&routingKey=` | elimina el binding |
 
 Validación: nombres `^[A-Za-z0-9._-]{1,200}$`, tipo de exchange permitido; 400 con detalle por campo, 404 si la cola o el exchange no existen, 502 si el broker rechaza la operación.
 
@@ -29,7 +30,7 @@ Validación: nombres `^[A-Za-z0-9._-]{1,200}$`, tipo de exchange permitido; 400 
 
 ## Pruebas
 
-`./mvnw test`: 16 pruebas (servicio con `AmqpAdmin` simulado, seguridad y validación por HTTP). No necesitan broker.
+`./mvnw test`: 19 pruebas (servicio con `AmqpAdmin` simulado, seguridad y validación por HTTP). No necesitan broker.
 
 ## Ejecutar
 

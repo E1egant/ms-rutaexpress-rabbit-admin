@@ -85,6 +85,23 @@ class RabbitAdminApiTest {
     }
 
     @Test
+    void listarColasRetorna200() throws Exception {
+        mvc.perform(get("/api/rabbit/queues").with(admin())).andExpect(status().isOk());
+    }
+
+    @Test
+    void eliminarBindingPorParametrosRetorna204() throws Exception {
+        mvc.perform(delete("/api/rabbit/bindings").param("exchange", "ex.demo").param("queue", "q.demo")
+                .param("routingKey", "k").with(admin())).andExpect(status().isNoContent());
+    }
+
+    @Test
+    void eliminarBindingSinColaRetorna400() throws Exception {
+        mvc.perform(delete("/api/rabbit/bindings").param("exchange", "ex.demo").with(admin()))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void eliminarColaRetorna204() throws Exception {
         mvc.perform(delete("/api/rabbit/queues/q.demo").with(admin())).andExpect(status().isNoContent());
         verify(service).deleteQueue("q.demo");

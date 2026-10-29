@@ -31,7 +31,7 @@ class RabbitAdminServiceTest {
     AmqpAdmin admin;
 
     private RabbitAdminService service() {
-        return new RabbitAdminService(admin, "cmd.dead.dlx", ".dlq");
+        return new RabbitAdminService(admin, "cmd.dead.dlx", ".dlq", "http://localhost:1", "u", "p");
     }
 
     private Properties info(int messages, int consumers) {

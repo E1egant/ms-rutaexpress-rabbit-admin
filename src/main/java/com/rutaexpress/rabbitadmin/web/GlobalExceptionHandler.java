@@ -7,6 +7,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
+import org.springframework.web.client.RestClientException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -35,6 +36,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     ResponseEntity<Map<String, Object>> onNotFound(ResourceNotFoundException e) {
         return body(HttpStatus.NOT_FOUND, e.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(RestClientException.class)
+    ResponseEntity<Map<String, Object>> onManagement(RestClientException e) {
+        log.error("Error consultando la API de management de RabbitMQ", e);
+        return body(HttpStatus.BAD_GATEWAY, "No se pudo consultar RabbitMQ", Map.of());
     }
 
     @ExceptionHandler(AmqpException.class)

@@ -11,6 +11,7 @@ rutaexpress:
   rabbit:
     dead-letter-exchange: cmd.dead.dlx
     dlq-suffix: .dlq
+    management-url: http://${RABBITMQ_HOST:localhost}:${RABBITMQ_MGMT_PORT:15672}
 
 server:
   port: 8087

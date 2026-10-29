@@ -4,6 +4,7 @@ import com.rutaexpress.rabbitadmin.dto.BindingRequest;
 import com.rutaexpress.rabbitadmin.dto.ExchangeRequest;
 import com.rutaexpress.rabbitadmin.dto.QueueInfoResponse;
 import com.rutaexpress.rabbitadmin.dto.QueueRequest;
+import java.util.List;
 import java.util.Properties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -13,7 +14,12 @@ import org.springframework.amqp.core.ExchangeBuilder;
 import org.springframework.amqp.core.QueueBuilder;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import com.fasterxml.jackson.databind.JsonNode;
+import java.util.ArrayList;
+import java.util.Base64;
 
 /**
  * Toda la lógica de administración de RabbitMQ: los controladores no conocen la librería AMQP.
@@ -26,13 +32,31 @@ public class RabbitAdminService {
     private final AmqpAdmin admin;
     private final String deadLetterExchange;
     private final String dlqSuffix;
+    private final RestClient management;
 
     public RabbitAdminService(AmqpAdmin admin,
             @Value("${rutaexpress.rabbit.dead-letter-exchange}") String deadLetterExchange,
-            @Value("${rutaexpress.rabbit.dlq-suffix}") String dlqSuffix) {
+            @Value("${rutaexpress.rabbit.dlq-suffix}") String dlqSuffix,
+            @Value("${rutaexpress.rabbit.management-url}") String managementUrl,
+            @Value("${spring.rabbitmq.username}") String user,
+            @Value("${spring.rabbitmq.password}") String password) {
         this.admin = admin;
         this.deadLetterExchange = deadLetterExchange;
         this.dlqSuffix = dlqSuffix;
+        String basic = Base64.getEncoder().encodeToString((user + ":" + password).getBytes());
+        this.management = RestClient.builder().baseUrl(managementUrl)
+                .defaultHeader(HttpHeaders.AUTHORIZATION, "Basic " + basic).build();
+    }
+
+    /** Lista las colas del vhost por defecto usando la API de management de RabbitMQ. */
+    public List<QueueInfoResponse> listQueues() {
+        JsonNode queues = management.get().uri("/api/queues/{vhost}", "/").retrieve().body(JsonNode.class);
+        List<QueueInfoResponse> result = new ArrayList<>();
+        if (queues != null) {
+            queues.forEach(q -> result.add(new QueueInfoResponse(q.path("name").asText(),
+                    q.path("messages").asInt(0), q.path("consumers").asInt(0))));
+        }
+        return result;
     }
 
     public QueueInfoResponse createQueue(QueueRequest request) {
